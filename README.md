@@ -4,6 +4,10 @@ A single-player, top-down 2D arcade circuit racer that runs entirely in the brow
 
 Chase the last light around the 1.02 km Sunset Circuit, fight five AI rivals, drift to charge nitro, and set a personal best.
 
+
+```https://omm-prog.github.io/car-race/```
+
+
 ## Play
 
 1. Open `index.html` in a modern browser (Chrome, Edge, Firefox, or Safari).
