@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#101827">
+  <title>APEX CIRCUIT — Sunset Grand Prix</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Main game canvas -->
+  <canvas id="gameCanvas" aria-label="Apex Circuit racing game"></canvas>
+
+  <!-- ============ MAIN MENU ============ -->
+  <section id="menuOverlay" class="overlay menu-overlay">
+    <div class="menu-grain"></div>
+    <header class="menu-top">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <div>
+          <strong>APEX MOTOR CLUB</strong>
+          <small>EST. 1987 · PACIFIC COAST</small>
+        </div>
+      </div>
+      <div class="menu-top-actions">
+        <button id="menuSoundBtn" class="icon-btn" title="Toggle sound (M)" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="sound-mute" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="menu-content">
+      <div class="hero">
+        <div class="eyebrow"><span class="eyebrow-line"></span> SINGLE PLAYER ARCADE RACING</div>
+        <h1 class="title">
+          <span class="title-top">APEX</span>
+          <span class="title-bottom">CIRCUIT</span>
+        </h1>
+        <p class="tagline">Chase the last light. <strong>Six cars. Three laps.</strong> One sunset you won't forget.</p>
+
+        <div class="setup-row">
+          <div class="setup-group">
+            <span class="setup-label">DIFFICULTY</span>
+            <div class="segmented" id="difficultyGroup" role="group" aria-label="Difficulty">
+              <button type="button" data-difficulty="rookie">ROOKIE</button>
+              <button type="button" data-difficulty="pro" class="active">PRO</button>
+              <button type="button" data-difficulty="legend">LEGEND</button>
+            </div>
+          </div>
+          <div class="setup-group laps-group">
+            <span class="setup-label">DISTANCE</span>
+            <div class="segmented" id="lapsGroup" role="group" aria-label="Race distance">
+              <button type="button" data-laps="2">2 LAPS</button>
+              <button type="button" data-laps="3" class="active">3 LAPS</button>
+              <button type="button" data-laps="5">5 LAPS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <button id="startBtn" class="btn btn-primary">
+            <span class="btn-icon">▶</span>
+            <span class="btn-copy"><strong>START RACE</strong><small>Press Enter</small></span>
+          </button>
+          <div class="best-record" id="bestRecord"></div>
+        </div>
+      </div>
+
+      <aside class="garage">
+        <div class="garage-head">
+          <span class="setup-label">CHOOSE YOUR MACHINE</span>
+          <span class="garage-count" id="carCount">01 / 03</span>
+        </div>
+        <div class="car-list" id="carList"></div>
+      </aside>
+    </div>
+
+    <footer class="menu-footer">
+      <div class="controls-legend">
+        <div class="legend-item"><kbd>W</kbd><kbd>↑</kbd><span>Accelerate</span></div>
+        <div class="legend-item"><kbd>S</kbd><kbd>↓</kbd><span>Brake / Reverse</span></div>
+        <div class="legend-item"><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd><span>Steer</span></div>
+        <div class="legend-item"><kbd class="wide">SPACE</kbd><span>Drift</span></div>
+        <div class="legend-item"><kbd class="wide">SHIFT</kbd><span>Nitro</span></div>
+        <div class="legend-item"><kbd>P</kbd><span>Pause</span></div>
+      </div>
+      <div class="footer-note">Drift to charge nitro · Keep all four wheels on the tarmac</div>
+    </footer>
+  </section>
+
+  <!-- ============ HUD ============ -->
+  <section id="hud" class="overlay hud hidden" aria-live="off">
+    <div class="hud-top">
+      <div class="hud-cluster lap-cluster panel">
+        <div class="lap-main">
+          <span class="hud-label">LAP</span>
+          <div class="lap-figure"><strong id="lapValue">1</strong><span>/ <span id="totalLapsValue">3</span></span></div>
+        </div>
+        <div class="lap-divider"></div>
+        <div class="lap-times">
+          <div><span class="hud-label">TIME</span><strong id="timeValue">00:00.00</strong></div>
+          <div><span class="hud-label">BEST LAP</span><strong id="bestLapValue">--:--.--</strong></div>
+        </div>
+      </div>
+
+      <div class="hud-cluster pos-cluster panel">
+        <span class="hud-label">POSITION</span>
+        <div class="pos-figure"><strong id="positionValue">6</strong><span>/ <span id="fieldSizeValue">6</span></span></div>
+        <div class="pos-suffix" id="positionSuffix">OF 6</div>
+      </div>
+
+      <div class="hud-cluster right-cluster">
+        <div class="minimap-panel panel">
+          <div class="minimap-head">
+            <span class="hud-label">SUNSET CIRCUIT</span>
+            <span class="minimap-len" id="minimapLen">1.02 KM</span>
+          </div>
+          <canvas id="minimapCanvas" width="220" height="164"></canvas>
+        </div>
+        <div class="hud-buttons">
+          <button id="pauseBtn" class="icon-btn dark" title="Pause (P / Esc)" aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <button id="hudSoundBtn" class="icon-btn dark" title="Toggle sound (M)" aria-label="Toggle sound">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="sound-mute" d="m16 9 6 6m0-6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="standings" class="standings panel"></div>
+
+    <div id="wrongWay" class="wrong-way hidden">⟲ WRONG WAY</div>
+    <div id="toast" class="toast"></div>
+
+    <div class="hud-bottom">
+      <div class="speedo-wrap">
+        <canvas id="speedoCanvas" width="244" height="170"></canvas>
+      </div>
+    </div>
+
+    <div class="nitro-wrap" id="nitroWrap">
+      <div class="nitro-head">
+        <span class="nitro-title"><i class="nitro-bolt">ϟ</i> NITRO</span>
+        <span class="nitro-hint"><kbd>SHIFT</kbd> BOOST</span>
+      </div>
+      <div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div><div class="nitro-ticks"></div></div>
+      <div class="drift-hint" id="driftHint">DRIFT TO REFILL</div>
+    </div>
+
+    <div id="countdownOverlay" class="countdown hidden"></div>
+    <div id="boostVignette" class="boost-vignette"></div>
+    <div id="damageFlash" class="damage-flash"></div>
+  </section>
+
+  <!-- ============ TOUCH CONTROLS ============ -->
+  <section id="touchControls" class="touch-controls hidden" aria-hidden="true">
+    <div class="touch-steer">
+      <button class="touch-btn steer" data-control="left" aria-label="Steer left">◀</button>
+      <button class="touch-btn steer" data-control="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="touch-actions">
+      <button class="touch-btn small" data-control="handbrake">DRIFT</button>
+      <button class="touch-btn small nitro" data-control="boost">NITRO</button>
+      <button class="touch-btn pedal brake" data-control="brake">BRAKE</button>
+      <button class="touch-btn pedal gas" data-control="throttle">GAS</button>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE OVERLAY ============ -->
+  <section id="pauseOverlay" class="overlay modal-overlay hidden">
+    <div class="modal-card small">
+      <span class="modal-kicker">RACE ON HOLD</span>
+      <h2>PAUSED</h2>
+      <p class="modal-copy">Take a breath. The sunset will wait.</p>
+      <div class="modal-actions">
+        <button id="resumeBtn" class="btn btn-primary wide"><span class="btn-copy"><strong>RESUME RACE</strong><small>Esc / P</small></span></button>
+        <button id="restartBtnPause" class="btn btn-ghost">RESTART RACE</button>
+        <button id="quitBtnPause" class="btn btn-ghost">QUIT TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS OVERLAY ============ -->
+  <section id="resultsOverlay" class="overlay modal-overlay hidden">
+    <div class="modal-card results-card">
+      <div class="results-head">
+        <div>
+          <span class="modal-kicker" id="resultsKicker">RACE COMPLETE</span>
+          <h2 id="resultsTitle">P1 FINISH</h2>
+          <p class="modal-copy" id="resultsSubtitle">Untouchable at sunset.</p>
+        </div>
+        <div class="results-badge" id="resultsBadge">P1</div>
+      </div>
+
+      <div class="results-stats">
+        <div class="stat-box"><span class="hud-label">TOTAL TIME</span><strong id="resultsTotal">00:00.00</strong></div>
+        <div class="stat-box"><span class="hud-label">BEST LAP</span><strong id="resultsBest">00:00.00</strong></div>
+        <div class="stat-box"><span class="hud-label">TOP SPEED</span><strong id="resultsTopSpeed">0 <small>KM/H</small></strong></div>
+        <div class="stat-box"><span class="hud-label">DRIFT SCORE</span><strong id="resultsDrift">0</strong></div>
+      </div>
+
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr><th>POS</th><th>DRIVER</th><th>CAR</th><th>TIME</th></tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+      <div class="results-note hidden" id="resultsNote"></div>
+
+      <div class="modal-actions row">
+        <button id="raceAgainBtn" class="btn btn-primary"><span class="btn-copy"><strong>RACE AGAIN</strong><small>Enter</small></span></button>
+        <button id="changeCarBtn" class="btn btn-ghost">CHANGE CAR</button>
+        <button id="quitBtnResults" class="btn btn-ghost">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/utils.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
